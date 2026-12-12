@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+context-test.txt
+
+# Local environment and temporary files
+.env
+context-test.txt
