@@ -40,12 +40,16 @@ DTOs separate API contracts from persistence entities.
 - Optimistic locking
 - Automatic UTC timestamps
 - Exception handling
+- Pagination, sorting and status/severity filtering
+- Standardized JSON API error responses
+- OpenAPI/Swagger UI documentation
+- PostgreSQL repository integration test coverage
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/incidents | List incidents |
+| GET | /api/incidents | List incidents with pagination, sorting and optional filters |
 | GET | /api/incidents/{id} | Retrieve an incident |
 | POST | /api/incidents | Create an incident |
 | PATCH | /api/incidents/{id}/status | Change status |
@@ -80,6 +84,9 @@ POST /api/incidents
 
 ## Running Locally
 
+Swagger UI: `http://localhost:8081/swagger-ui.html`
+OpenAPI JSON: `http://localhost:8081/v3/api-docs`
+
 Prerequisites:
 
 - Java 21
@@ -104,15 +111,15 @@ Run tests:
 
     .\mvnw.cmd test
 
+List query examples:
+
+    GET /api/incidents?page=0&size=20&sort=createdAt,desc
+    GET /api/incidents?status=IN_PROGRESS&severity=HIGH
+
 ## Roadmap
 
-- Domain unit tests
-- Integration tests
-- Pagination and sorting
-- Advanced filtering
-- Standardized API error responses
-- OpenAPI documentation
-- Authentication and authorization
+- Integration tests with PostgreSQL
+- Production authentication and authorization
 - CI/CD pipeline
 
 ## Project Status

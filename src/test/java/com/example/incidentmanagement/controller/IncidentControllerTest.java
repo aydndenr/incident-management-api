@@ -1,6 +1,9 @@
 package com.example.incidentmanagement.controller;
 
 import com.example.incidentmanagement.dto.IncidentDto;
+import com.example.incidentmanagement.dto.IncidentPageResponse;
+import com.example.incidentmanagement.domain.IncidentStatus;
+import com.example.incidentmanagement.domain.IncidentSeverity;
 import com.example.incidentmanagement.service.IncidentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +18,10 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,14 +46,15 @@ class IncidentControllerTest {
                 null,
                 null
         );
-        when(incidentService.getIncidentList()).thenReturn(List.of(incident));
+        when(incidentService.getIncidentList(any(), any(), any()))
+                .thenReturn(new IncidentPageResponse(List.of(incident), 0, 20, 1, 1, true, true));
 
         mockMvc.perform(get("/api/incidents"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].name").value("Network outage"))
-                .andExpect(jsonPath("$[0].status").value("Open"))
-                .andExpect(jsonPath("$[0].description")
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("Network outage"))
+                .andExpect(jsonPath("$.content[0].status").value("Open"))
+                .andExpect(jsonPath("$.content[0].description")
                         .value("Office network is unavailable."));
     }
 
@@ -113,5 +119,52 @@ class IncidentControllerTest {
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.severity").value("CRITICAL"));
+    }
+
+    @Test
+    void getIncidents_passesPaginationAndFiltersToService() throws Exception {
+        when(incidentService.getIncidentList(any(), any(), any()))
+                .thenReturn(new IncidentPageResponse(List.of(), 1, 5, 0, 0, false, true));
+
+        mockMvc.perform(get("/api/incidents?page=1&size=5&sort=name,asc&status=OPEN&severity=HIGH"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(5));
+
+        verify(incidentService).getIncidentList(any(),
+                org.mockito.ArgumentMatchers.eq(IncidentStatus.OPEN),
+                org.mockito.ArgumentMatchers.eq(IncidentSeverity.HIGH));
+    }
+
+    @Test
+    void createIncident_whenRequestIsInvalid_returnsStandardizedError() throws Exception {
+        mockMvc.perform(post("/api/incidents")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"\",\"severity\":null}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.path").value("/api/incidents"));
+    }
+
+    @Test
+    void changeStatus_whenTransitionIsValid_returnsUpdatedIncident() throws Exception {
+        IncidentDto updated = new IncidentDto(1L, "Network outage", "ACKNOWLEDGED", "HIGH", "Office network is unavailable.", null, null);
+        when(incidentService.changeStatus(any(), any())).thenReturn(updated);
+
+        mockMvc.perform(patch("/api/incidents/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"ACKNOWLEDGED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACKNOWLEDGED"));
+    }
+
+    @Test
+    void changeStatus_whenRequestIsInvalid_returnsBadRequest() throws Exception {
+        mockMvc.perform(patch("/api/incidents/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":null}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
     }
 }

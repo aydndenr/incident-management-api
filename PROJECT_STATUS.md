@@ -1,6 +1,6 @@
 # Project Status
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 ## Objective
 
@@ -34,6 +34,13 @@ Domain modeling, persistence and API development.
 - HTTP 404 for missing incidents
 - HTTP 409 for invalid status transitions
 - Initial MockMvc controller tests
+- Expanded MockMvc controller tests for status changes, validation and list query parameters
+- Pagination and sorting for incident listing
+- Status and severity filtering
+- Standardized `ApiError` response format
+- OpenAPI/Swagger UI integration
+- GitHub Actions Maven/Java 21 CI workflow
+- PostgreSQL repository integration test with transactional rollback
 
 ## Technical Decisions
 
@@ -50,18 +57,15 @@ Domain modeling, persistence and API development.
 ## Known Issues and Technical Debt
 
 - Controller test fixtures use "Open" instead of "OPEN".
-- Status transition endpoint tests are missing.
-- Domain unit tests are missing.
-- Request validation tests are missing.
+- CI has not yet been executed by GitHub Actions.
 - Service layer depends on HTTP-specific exceptions.
 - Optimistic locking conflict handling is missing.
 - Updated timestamp may be mapped before JPA flush.
-- List endpoint has no pagination or filtering.
-- API error responses are not standardized.
+- Full test suite requires PostgreSQL on `localhost:5432`.
 
 ## Next Task
 
-Implement unit tests for Incident status transitions.
+Execute the GitHub Actions workflow and prepare the v1.0.0 release tag.
 
 Acceptance criteria:
 
@@ -75,17 +79,9 @@ Acceptance criteria:
 
 ## Planned Tasks
 
-1. Domain unit tests
-2. Status endpoint controller tests
-3. Request validation tests
-4. Improve exception handling
-5. Verify optimistic locking behavior
-6. Pagination and sorting
-7. Status and severity filtering
-8. PostgreSQL integration tests
-9. OpenAPI documentation
-10. Authentication and authorization
-11. CI/CD
+1. Execute GitHub Actions workflow
+2. Verify optimistic locking behavior
+3. Authentication and authorization
 
 ## Git Status
 
@@ -96,11 +92,11 @@ Acceptance criteria:
 
 ## Verification Status
 
-- Last verification: 2026-12-12
+- Last verification: 2026-12-13
 - Java 21 compilation: PASSED
-- Maven tests: PASSED
+- Controller, domain and integration tests: PASSED (53 tests)
+- Full Maven suite: PASSED
 - PostgreSQL Docker container: HEALTHY
-- Database port conflict: RESOLVED
 - Database credentials: Externalized
 - Git commit and push: PENDING
 

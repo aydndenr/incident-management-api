@@ -1,16 +1,19 @@
 package com.example.incidentmanagement.service;
 
 import com.example.incidentmanagement.domain.Incident;
+import com.example.incidentmanagement.domain.IncidentSeverity;
+import com.example.incidentmanagement.domain.IncidentStatus;
 import com.example.incidentmanagement.dto.CreateIncidentRequest;
 import com.example.incidentmanagement.dto.IncidentDto;
+import com.example.incidentmanagement.dto.IncidentPageResponse;
 import com.example.incidentmanagement.dto.UpdateIncidentStatusRequest;
 import com.example.incidentmanagement.repository.IncidentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 public class IncidentService {
@@ -22,10 +25,30 @@ public class IncidentService {
     }
 
     @Transactional(readOnly = true)
-    public List<IncidentDto> getIncidentList() {
-        return incidentRepository.findAll().stream()
-                .map(this::toDto)
-                .toList();
+    public IncidentPageResponse getIncidentList(
+            Pageable pageable,
+            IncidentStatus status,
+            IncidentSeverity severity
+    ) {
+        Page<Incident> incidents;
+        if (status != null && severity != null) {
+            incidents = incidentRepository.findByStatusAndSeverity(status, severity, pageable);
+        } else if (status != null) {
+            incidents = incidentRepository.findByStatus(status, pageable);
+        } else if (severity != null) {
+            incidents = incidentRepository.findBySeverity(severity, pageable);
+        } else {
+            incidents = incidentRepository.findAll(pageable);
+        }
+        return new IncidentPageResponse(
+                incidents.map(this::toDto).getContent(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages(),
+                incidents.isFirst(),
+                incidents.isLast()
+        );
     }
 
     @Transactional(readOnly = true)

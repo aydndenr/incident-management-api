@@ -1,16 +1,21 @@
 package com.example.incidentmanagement.controller;
 
+import com.example.incidentmanagement.domain.IncidentSeverity;
+import com.example.incidentmanagement.domain.IncidentStatus;
 import com.example.incidentmanagement.dto.CreateIncidentRequest;
 import com.example.incidentmanagement.dto.IncidentDto;
+import com.example.incidentmanagement.dto.IncidentPageResponse;
 import com.example.incidentmanagement.dto.UpdateIncidentStatusRequest;
 import com.example.incidentmanagement.service.IncidentService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/incidents")
@@ -38,8 +43,13 @@ public class IncidentController {
 
 
     @GetMapping()
-    public List<IncidentDto> getIncidentList() {
-        return incidentService.getIncidentList();
+    public IncidentPageResponse getIncidentList(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable,
+            @RequestParam(required = false) IncidentStatus status,
+            @RequestParam(required = false) IncidentSeverity severity
+    ) {
+        return incidentService.getIncidentList(pageable, status, severity);
     }
 
     @PostMapping
