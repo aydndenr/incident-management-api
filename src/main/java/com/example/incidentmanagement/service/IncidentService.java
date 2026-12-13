@@ -7,13 +7,12 @@ import com.example.incidentmanagement.dto.CreateIncidentRequest;
 import com.example.incidentmanagement.dto.IncidentDto;
 import com.example.incidentmanagement.dto.IncidentPageResponse;
 import com.example.incidentmanagement.dto.UpdateIncidentStatusRequest;
+import com.example.incidentmanagement.exception.IncidentNotFoundException;
 import com.example.incidentmanagement.repository.IncidentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class IncidentService {
@@ -55,10 +54,7 @@ public class IncidentService {
     public IncidentDto getIncidentById(Long id) {
         return incidentRepository.findById(id)
                 .map(this::toDto)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Incident not found with id: " + id
-                ));
+                .orElseThrow(() -> new IncidentNotFoundException(id));
     }
 
     @Transactional
@@ -90,10 +86,7 @@ public class IncidentService {
     ) {
 
         Incident incident = incidentRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Incident not found with id: " + id
-                ));
+                .orElseThrow(() -> new IncidentNotFoundException(id));
         incident.changeStatus(request.status());
         return toDto(incident);
     }

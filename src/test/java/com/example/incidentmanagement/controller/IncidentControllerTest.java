@@ -4,15 +4,15 @@ import com.example.incidentmanagement.dto.IncidentDto;
 import com.example.incidentmanagement.dto.IncidentPageResponse;
 import com.example.incidentmanagement.domain.IncidentStatus;
 import com.example.incidentmanagement.domain.IncidentSeverity;
+import com.example.incidentmanagement.exception.IncidentNotFoundException;
 import com.example.incidentmanagement.service.IncidentService;
+import jakarta.persistence.OptimisticLockException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -83,10 +83,7 @@ class IncidentControllerTest {
     @Test
     void getIncidentById_whenIncidentDoesNotExist_returnsNotFound() throws Exception {
         when(incidentService.getIncidentById(99L))
-                .thenThrow(new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Incident not found with id: 99"
-                ));
+                .thenThrow(new IncidentNotFoundException(99L));
 
         mockMvc.perform(get("/api/incidents/99"))
                 .andExpect(status().isNotFound());
@@ -166,5 +163,35 @@ class IncidentControllerTest {
                         .content("{\"status\":null}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void getIncidents_whenSortPropertyIsNotAllowed_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/incidents?sort=secretField,asc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.path").value("/api/incidents"));
+    }
+
+    @Test
+    void getIncidents_whenFilterValueIsInvalid_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/incidents?status=UNKNOWN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void changeStatus_whenOptimisticLockingFails_returnsConflict() throws Exception {
+        when(incidentService.changeStatus(any(), any()))
+                .thenThrow(new OptimisticLockException());
+
+        mockMvc.perform(patch("/api/incidents/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"ACKNOWLEDGED\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
+                .andExpect(jsonPath("$.path").value("/api/incidents/1/status"));
     }
 }

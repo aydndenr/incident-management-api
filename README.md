@@ -44,6 +44,8 @@ DTOs separate API contracts from persistence entities.
 - Standardized JSON API error responses
 - OpenAPI/Swagger UI documentation
 - PostgreSQL repository integration test coverage
+- PostgreSQL-backed GitHub Actions CI
+- Docker image with Actuator healthcheck
 
 ## API Endpoints
 
@@ -116,15 +118,23 @@ List query examples:
     GET /api/incidents?page=0&size=20&sort=createdAt,desc
     GET /api/incidents?status=IN_PROGRESS&severity=HIGH
 
+## v1.0.1 Hardening
+
+- Pagination is capped at 100 items per page.
+- Sorting is restricted to supported incident fields.
+- Optimistic locking conflicts return HTTP 409 with `ApiError`.
+- Invalid parameters and data conflicts use standardized errors.
+- OpenAPI metadata is available through Swagger UI and `/v3/api-docs`.
+
 ## Roadmap
 
 - Integration tests with PostgreSQL
 - Production authentication and authorization
-- CI/CD pipeline
+- Advanced observability and metrics
 
 ## Project Status
 
-Active development.
+v1.0.1 hardening is implemented locally; release remains untagged until explicitly approved.
 
 This project is designed to demonstrate modern Java,
 Spring Boot and backend engineering practices.

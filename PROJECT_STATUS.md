@@ -9,7 +9,7 @@ while improving modern Java and Spring Boot skills.
 
 ## Current Phase
 
-Domain modeling, persistence and API development.
+v1.0.1 hardening and production-readiness review.
 
 ## Implemented
 
@@ -41,6 +41,14 @@ Domain modeling, persistence and API development.
 - OpenAPI/Swagger UI integration
 - GitHub Actions Maven/Java 21 CI workflow
 - PostgreSQL repository integration test with transactional rollback
+- PostgreSQL-backed GitHub Actions CI workflow
+- Service layer free of HTTP-specific exception dependencies
+- Optimistic locking conflicts mapped to HTTP 409 `ApiError`
+- Pagination max page size of 100 and sort whitelist
+- Expanded API exception handling
+- OpenAPI metadata with API title and version
+- Dockerfile with Actuator healthcheck
+- Maven artifact version 1.0.1
 
 ## Technical Decisions
 
@@ -56,16 +64,14 @@ Domain modeling, persistence and API development.
 
 ## Known Issues and Technical Debt
 
-- Controller test fixtures use "Open" instead of "OPEN".
-- CI has not yet been executed by GitHub Actions.
-- Service layer depends on HTTP-specific exceptions.
-- Optimistic locking conflict handling is missing.
+- CI execution depends on GitHub-hosted runner availability and has not been observed locally.
+- Docker image build requires network access to pull the base image and Maven dependencies.
 - Updated timestamp may be mapped before JPA flush.
 - Full test suite requires PostgreSQL on `localhost:5432`.
 
 ## Next Task
 
-Execute the GitHub Actions workflow and prepare the v1.0.0 release tag.
+Review the final diff and, if approved, create the v1.0.1 release commit/tag.
 
 Acceptance criteria:
 
@@ -79,9 +85,8 @@ Acceptance criteria:
 
 ## Planned Tasks
 
-1. Execute GitHub Actions workflow
-2. Verify optimistic locking behavior
-3. Authentication and authorization
+1. Authentication and authorization
+2. Advanced observability and metrics
 
 ## Git Status
 
@@ -94,11 +99,11 @@ Acceptance criteria:
 
 - Last verification: 2026-12-13
 - Java 21 compilation: PASSED
-- Controller, domain and integration tests: PASSED (53 tests)
-- Full Maven suite: PASSED
+- Controller tests after pagination/exception changes: PASSED (11 tests)
+- Full Maven suite: PASSED (56 tests)
 - PostgreSQL Docker container: HEALTHY
 - Database credentials: Externalized
-- Git commit and push: PENDING
+- Git commit, push and release tag: PENDING explicit approval
 
 ## Agent Handoff Rules
 
